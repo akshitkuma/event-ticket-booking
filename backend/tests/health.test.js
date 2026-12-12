@@ -1,12 +1,15 @@
-const express = require("express");
+const request = require("supertest");
+const app = require("../src/app");
 
-const router = express.Router();
+describe("Health Check API", () => {
+    test("should return server status successfully", async () => {
+        const response = await request(app).get("/api/health");
 
-router.get("/", (req, res) => {
-    res.status(200).json({
-        status: "success",
-        message: "Eventify API is running"
+        expect(response.statusCode).toBe(200);
+
+        expect(response.body).toEqual({
+            status: "success",
+            message: "Eventify API is running"
+        });
     });
 });
-
-module.exports = router;
