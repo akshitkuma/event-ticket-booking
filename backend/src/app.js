@@ -3,6 +3,8 @@ const cors = require("cors");
 
 require("dotenv").config();
 
+const healthRoutes = require("./routes/health.routes");
+
 const app = express();
 
 app.use(cors({
@@ -11,11 +13,6 @@ app.use(cors({
 
 app.use(express.json());
 
-app.get("/api/health", (req, res) => {
-    res.status(200).json({
-        status: "success",
-        message: "Eventify API is running"
-    });
-});
+app.use("/api/health", healthRoutes);
 
 module.exports = app;
