@@ -7,11 +7,12 @@ import {
     UserRound,
     ShieldCheck,
     CalendarDays,
-    Bookmark
+    Bookmark,
+    LayoutDashboard
 } from "lucide-react";
 
 function navClass({ isActive }) {
-    return `flex items-center gap-2 rounded-xl
+    return `flex shrink-0 items-center gap-2 rounded-xl
         px-3 py-2 text-sm font-medium transition
         ${isActive
             ? "bg-violet-100 text-violet-700"
@@ -20,6 +21,8 @@ function navClass({ isActive }) {
 }
 
 export default function Navbar({ user, onLogout }) {
+    const isAdmin = user.role === "ADMIN";
+
     return (
         <header className="sticky top-0 z-40
             border-b border-slate-200
@@ -47,7 +50,7 @@ export default function Navbar({ user, onLogout }) {
 
                 <div className="order-3 flex w-full
                     items-center gap-2 overflow-x-auto
-                    md:order-0 md:w-auto">
+                    lg:order-0 lg:w-auto">
 
                     <NavLink to="/events" className={navClass}>
                         <CalendarDays size={18} />
@@ -59,6 +62,13 @@ export default function Navbar({ user, onLogout }) {
                         My Bookings
                     </NavLink>
 
+                    {isAdmin && (
+                        <NavLink to="/admin" className={navClass}>
+                            <LayoutDashboard size={18} />
+                            Admin Panel
+                        </NavLink>
+                    )}
+
                 </div>
 
                 <div className="flex items-center gap-3">
@@ -66,20 +76,21 @@ export default function Navbar({ user, onLogout }) {
                     <div className="flex items-center gap-2
                         rounded-xl bg-slate-100 px-3 py-2">
 
-                        {user.role === "ADMIN"
+                        {isAdmin
                             ? <ShieldCheck size={18}
                                 className="text-violet-600" />
                             : <UserRound size={18}
                                 className="text-slate-500" />
                         }
 
-                        <div className="hidden lg:block">
+                        <div className="hidden xl:block">
+
                             <p className="text-sm font-semibold">
                                 {user.name}
                             </p>
 
                             <p className="text-xs text-slate-500">
-                                {user.role === "ADMIN"
+                                {isAdmin
                                     ? "Administrator"
                                     : "Member"}
                             </p>

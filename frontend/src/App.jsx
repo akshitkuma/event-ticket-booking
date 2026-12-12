@@ -11,6 +11,8 @@ import {
 import AuthPage from "./pages/AuthPage";
 import EventsPage from "./pages/EventsPage";
 import MyBookingsPage from "./pages/MyBookingsPage";
+import AdminPage from "./pages/AdminPage";
+
 import Navbar from "./components/Navbar";
 
 function readSession() {
@@ -40,13 +42,16 @@ function ProtectedLayout({ session, onLogout }) {
     }
 
     return (
-        <>
+        <div className="flex min-h-screen flex-col">
+
             <Navbar
                 user={session.user}
                 onLogout={onLogout}
             />
 
-            <Outlet />
+            <div className="flex-1">
+                <Outlet />
+            </div>
 
             <footer className="mt-12 border-t
                 border-slate-200 bg-white
@@ -55,8 +60,17 @@ function ProtectedLayout({ session, onLogout }) {
 
                 Eventify · Discover. Book. Experience.
             </footer>
-        </>
+
+        </div>
     );
+}
+
+function AdminRoute({ user, children }) {
+    if (user?.role !== "ADMIN") {
+        return <Navigate to="/events" replace />;
+    }
+
+    return children;
 }
 
 export default function App() {
@@ -144,6 +158,17 @@ export default function App() {
                         <MyBookingsPage
                             token={session?.token}
                         />
+                    }
+                />
+
+                <Route
+                    path="/admin"
+                    element={
+                        <AdminRoute user={session?.user}>
+                            <AdminPage
+                                token={session?.token}
+                            />
+                        </AdminRoute>
                     }
                 />
 
