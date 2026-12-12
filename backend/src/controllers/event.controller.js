@@ -1,5 +1,6 @@
 
 const prisma = require("../config/db");
+const formatEvent = require("../utils/formatEvent");
 
 const {
     ValidationError,
@@ -8,19 +9,7 @@ const {
     buildEventFilters
 } = require("../utils/event.validation");
 
-function formatEvent(event) {
-    const {
-        ticketPricePaise,
-        deletedAt,
-        ...details
-    } = event;
-
-    return {
-        ...details,
-        ticketPrice: ticketPricePaise / 100
-    };
-}
-
+// Handle event-related errors
 function handleEventError(error, res, next) {
     if (error instanceof ValidationError) {
         return res.status(400).json({
@@ -41,6 +30,19 @@ function handleEventError(error, res, next) {
     }
 
     next(error);
+}
+
+// Reusable query for upcoming events
+async function findUpcomingEvents(filters = {}) {
+    const events = await prisma.event.findMany({
+        where: buildEventFilters(filters),
+        orderBy: [
+            { dateTime: "asc" },
+            { id: "asc" }
+        ]
+    });
+
+    return events.map(formatEvent);
 }
 
 // Create a new event
@@ -65,16 +67,10 @@ async function createEvent(req, res, next) {
 // Get all upcoming events
 async function getEvents(req, res, next) {
     try {
-        const events = await prisma.event.findMany({
-            where: buildEventFilters(),
-            orderBy: [
-                { dateTime: "asc" },
-                { id: "asc" }
-            ]
-        });
+        const events = await findUpcomingEvents();
 
         return res.status(200).json({
-            events: events.map(formatEvent)
+            events
         });
 
     } catch (error) {
@@ -82,21 +78,13 @@ async function getEvents(req, res, next) {
     }
 }
 
-// Search and filter upcoming events
+// Search and filter events
 async function searchEvents(req, res, next) {
     try {
-        const where = buildEventFilters(req.query);
-
-        const events = await prisma.event.findMany({
-            where,
-            orderBy: [
-                { dateTime: "asc" },
-                { id: "asc" }
-            ]
-        });
+        const events = await findUpcomingEvents(req.query);
 
         return res.status(200).json({
-            events: events.map(formatEvent)
+            events
         });
 
     } catch (error) {
