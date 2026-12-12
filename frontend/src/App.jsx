@@ -4,16 +4,20 @@ import { useState } from "react";
 import {
     Routes,
     Route,
-    Navigate
+    Navigate,
+    Outlet
 } from "react-router";
 
 import AuthPage from "./pages/AuthPage";
 import EventsPage from "./pages/EventsPage";
+import MyBookingsPage from "./pages/MyBookingsPage";
 import Navbar from "./components/Navbar";
 
 function readSession() {
     try {
-        const saved = sessionStorage.getItem("eventifySession");
+        const saved = sessionStorage.getItem(
+            "eventifySession"
+        );
 
         if (!saved) {
             return null;
@@ -28,6 +32,31 @@ function readSession() {
     } catch {
         return null;
     }
+}
+
+function ProtectedLayout({ session, onLogout }) {
+    if (!session) {
+        return <Navigate to="/login" replace />;
+    }
+
+    return (
+        <>
+            <Navbar
+                user={session.user}
+                onLogout={onLogout}
+            />
+
+            <Outlet />
+
+            <footer className="mt-12 border-t
+                border-slate-200 bg-white
+                px-5 py-6 text-center text-sm
+                text-slate-500">
+
+                Eventify · Discover. Book. Experience.
+            </footer>
+        </>
+    );
 }
 
 export default function App() {
@@ -54,6 +83,7 @@ export default function App() {
 
     return (
         <Routes>
+
             <Route
                 path="/"
                 element={
@@ -91,25 +121,33 @@ export default function App() {
             />
 
             <Route
-                path="/events"
                 element={
-                    session ? (
-                        <>
-                            <Navbar
-                                user={session.user}
-                                onLogout={handleLogout}
-                            />
+                    <ProtectedLayout
+                        session={session}
+                        onLogout={handleLogout}
+                    />
+                }>
 
-                            <EventsPage
-                                token={session.token}
-                                user={session.user}
-                            />
-                        </>
-                    ) : (
-                        <Navigate to="/login" replace />
-                    )
-                }
-            />
+                <Route
+                    path="/events"
+                    element={
+                        <EventsPage
+                            token={session?.token}
+                            user={session?.user}
+                        />
+                    }
+                />
+
+                <Route
+                    path="/bookings"
+                    element={
+                        <MyBookingsPage
+                            token={session?.token}
+                        />
+                    }
+                />
+
+            </Route>
 
             <Route
                 path="*"
@@ -120,6 +158,7 @@ export default function App() {
                     />
                 }
             />
+
         </Routes>
     );
 }

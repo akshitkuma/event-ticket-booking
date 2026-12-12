@@ -1,16 +1,29 @@
 
-import { Link } from "react-router";
+import { Link, NavLink } from "react-router";
+
 import {
     Ticket,
     LogOut,
     UserRound,
-    ShieldCheck
+    ShieldCheck,
+    CalendarDays,
+    Bookmark
 } from "lucide-react";
+
+function navClass({ isActive }) {
+    return `flex items-center gap-2 rounded-xl
+        px-3 py-2 text-sm font-medium transition
+        ${isActive
+            ? "bg-violet-100 text-violet-700"
+            : "text-slate-600 hover:bg-slate-100"
+        }`;
+}
 
 export default function Navbar({ user, onLogout }) {
     return (
-        <header className="sticky top-0 z-40 border-b
-            border-slate-200 bg-white/95 backdrop-blur">
+        <header className="sticky top-0 z-40
+            border-b border-slate-200
+            bg-white/95 backdrop-blur">
 
             <nav className="mx-auto flex max-w-7xl
                 flex-wrap items-center justify-between
@@ -21,6 +34,7 @@ export default function Navbar({ user, onLogout }) {
 
                     <div className="rounded-xl
                         bg-violet-600 p-2.5 text-white">
+
                         <Ticket size={23} />
                     </div>
 
@@ -31,13 +45,23 @@ export default function Navbar({ user, onLogout }) {
                     </span>
                 </Link>
 
-                <div className="flex items-center gap-4">
+                <div className="order-3 flex w-full
+                    items-center gap-2 overflow-x-auto
+                    md:order-0 md:w-auto">
 
-                    <Link to="/events"
-                        className="hidden text-sm font-semibold
-                            text-violet-600 sm:block">
-                        Explore events
-                    </Link>
+                    <NavLink to="/events" className={navClass}>
+                        <CalendarDays size={18} />
+                        Explore Events
+                    </NavLink>
+
+                    <NavLink to="/bookings" className={navClass}>
+                        <Bookmark size={18} />
+                        My Bookings
+                    </NavLink>
+
+                </div>
+
+                <div className="flex items-center gap-3">
 
                     <div className="flex items-center gap-2
                         rounded-xl bg-slate-100 px-3 py-2">
@@ -49,7 +73,7 @@ export default function Navbar({ user, onLogout }) {
                                 className="text-slate-500" />
                         }
 
-                        <div className="hidden sm:block">
+                        <div className="hidden lg:block">
                             <p className="text-sm font-semibold">
                                 {user.name}
                             </p>
@@ -63,18 +87,19 @@ export default function Navbar({ user, onLogout }) {
                     </div>
 
                     <button
+                        type="button"
                         onClick={onLogout}
                         className="flex items-center gap-2
-                            rounded-xl border border-slate-200
-                            px-3 py-2 text-sm font-medium
-                            text-slate-600 hover:bg-red-50
-                            hover:text-red-600">
+                            rounded-xl border
+                            border-slate-200 px-3 py-2
+                            text-sm font-medium text-slate-600
+                            hover:bg-red-50 hover:text-red-600">
 
                         <LogOut size={18} />
                         Logout
                     </button>
-
                 </div>
+
             </nav>
         </header>
     );
