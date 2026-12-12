@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+:root {
+    font-family: Inter, Arial, sans-serif;
+    color: #0f172a;
+    background-color: #f8fafc;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+}
+
+body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+}
+
+button:not(:disabled) {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+}
+
+::selection {
+    background-color: #ddd6fe;
+    color: #4c1d95;
+}
