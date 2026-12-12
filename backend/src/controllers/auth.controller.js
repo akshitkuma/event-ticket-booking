@@ -1,4 +1,4 @@
-
+const publicUser = require("../utils/publicUser");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const prisma = require("../config/db");
@@ -46,12 +46,7 @@ async function register(req, res, next) {
 
         return res.status(201).json({
             message: "Registration successful",
-            user: {
-                id: user.id,
-                name: user.name,
-                email: user.email,
-                role: user.role
-            }
+            user: publicUser(user)
         });
 
     } catch (error) {
